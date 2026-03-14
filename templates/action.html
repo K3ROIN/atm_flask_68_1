@@ -1,0 +1,167 @@
+{% extends "base.html" %}
+{% block content %}
+{% set lang = session.get('lang', 'th') %}
+
+<style>
+    /* สไตล์จำลองหน้าจอ ATM สีฟ้า */
+    .atm-screen {
+        background: linear-gradient(135deg, #0076d6, #004a99);
+        border-radius: 15px;
+        padding: 30px;
+        color: white;
+        box-shadow: inset 0 0 20px rgba(0,0,0,0.3);
+    }
+    
+    /* สไตล์ปุ่มกดตัวเลขแบบวงกลม */
+    .numpad-btn {
+        width: 65px;
+        height: 65px;
+        border-radius: 50%;
+        font-size: 24px;
+        font-weight: bold;
+        margin: 6px;
+        border: none;
+        box-shadow: 0 4px 6px rgba(0,0,0,0.4);
+        background-color: #f8f9fa;
+        color: #333;
+        transition: transform 0.1s, background-color 0.1s;
+    }
+    
+    .numpad-btn:active {
+        transform: scale(0.92);
+        background-color: #e2e6ea;
+        box-shadow: 0 2px 3px rgba(0,0,0,0.4);
+    }
+
+    /* ช่องแสดงตัวเลขบนจอ ATM */
+    .amount-display {
+        font-size: 36px;
+        font-weight: bold;
+        text-align: right;
+        background-color: #003377;
+        color: #00ffea; /* สีฟ้าเรืองแสง */
+        border: 2px solid #002255;
+        border-radius: 10px;
+        padding: 10px 20px;
+    }
+    .amount-display::placeholder {
+        color: rgba(0, 255, 234, 0.3);
+    }
+    
+    /* สไตล์ปุ่มเลือกประเภทรายการแบบโค้ง */
+    .btn-action-select {
+        border-width: 2px;
+        font-size: 1.1rem;
+        transition: all 0.2s ease-in-out;
+    }
+    .btn-check:checked + .btn-action-select {
+        background-color: #fff;
+        color: #004a99 !important;
+        box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        transform: scale(1.05);
+    }
+</style>
+
+<div class="card mx-auto shadow-lg" style="max-width: 800px;">
+    <div class="card-header bg-dark text-white py-3">
+        <h4 class="mb-0 text-center">
+            {% if lang == 'en' %}ATM Terminal{% else %}ตู้ ATM{% endif %}
+        </h4>
+    </div>
+    <div class="card-body p-4 bg-light">
+        
+        <div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-3">
+            <div>
+                <p class="mb-0 text-muted">{% if lang == 'en' %}Account:{% else %}บัญชี:{% endif %} <strong>{{ account.account_number }}</strong></p>
+                <h5 class="mb-0 text-dark">{{ account.username }}</h5>
+            </div>
+            <div class="text-end">
+                <p class="mb-0 text-muted">{% if lang == 'en' %}Available Balance{% else %}ยอดเงินคงเหลือ{% endif %}</p>
+                <h3 class="text-success mb-0">฿ {{ "{:,.2f}".format(account.balance) }}</h3>
+            </div>
+        </div>
+        
+        <form method="POST">
+            <div class="atm-screen row align-items-center mb-4">
+                
+                <div class="col-md-6 mb-4 mb-md-0 pe-md-4">
+                    <label class="form-label fw-bold text-white mb-3">
+                        {% if lang == 'en' %}1. Select Transaction{% else %}1. เลือกประเภทรายการ{% endif %}
+                    </label>
+                    
+                    <div class="d-flex gap-2 mb-4">
+                        <input type="radio" class="btn-check" name="action" id="action-withdraw" value="withdraw" checked required>
+                        <label class="btn btn-outline-light rounded-pill flex-grow-1 fw-bold py-2 btn-action-select" for="action-withdraw">
+                            {% if lang == 'en' %}Withdraw{% else %}ถอนเงิน{% endif %}
+                        </label>
+
+                        <input type="radio" class="btn-check" name="action" id="action-deposit" value="deposit" required>
+                        <label class="btn btn-outline-light rounded-pill flex-grow-1 fw-bold py-2 btn-action-select" for="action-deposit">
+                            {% if lang == 'en' %}Deposit{% else %}ฝากเงิน{% endif %}
+                        </label>
+                    </div>
+
+                    <label class="form-label fw-bold text-white mb-2">
+                        {% if lang == 'en' %}2. Enter Amount{% else %}2. จำนวนเงินที่ต้องการ{% endif %}
+                    </label>
+                    <div class="input-group mb-4 shadow-sm">
+                        <span class="input-group-text bg-dark text-white border-0 fs-4">฿</span>
+                        <input type="number" step="0.01" name="amount" id="amountInput" class="form-control amount-display" placeholder="0" min="1" required readonly>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-light btn-lg w-100 fw-bold text-primary shadow rounded-pill">
+                        {% if lang == 'en' %}ENTER{% else %}ยืนยัน{% endif %}
+                    </button>
+                </div>
+
+                <div class="col-md-6 text-center">
+                    <div class="d-flex justify-content-center flex-wrap" style="max-width: 260px; margin: 0 auto;">
+                        <button type="button" class="numpad-btn" onclick="addNumber('1')">1</button>
+                        <button type="button" class="numpad-btn" onclick="addNumber('2')">2</button>
+                        <button type="button" class="numpad-btn" onclick="addNumber('3')">3</button>
+                        
+                        <button type="button" class="numpad-btn" onclick="addNumber('4')">4</button>
+                        <button type="button" class="numpad-btn" onclick="addNumber('5')">5</button>
+                        <button type="button" class="numpad-btn" onclick="addNumber('6')">6</button>
+                        
+                        <button type="button" class="numpad-btn" onclick="addNumber('7')">7</button>
+                        <button type="button" class="numpad-btn" onclick="addNumber('8')">8</button>
+                        <button type="button" class="numpad-btn" onclick="addNumber('9')">9</button>
+                        
+                        <button type="button" class="btn btn-danger numpad-btn fs-6 text-dark" onclick="clearAll()">CLR</button>
+                        <button type="button" class="numpad-btn" onclick="addNumber('0')">0</button>
+                        <button type="button" class="btn btn-warning numpad-btn fs-4 text-dark" onclick="deleteLast()">⌫</button>
+                    </div>
+                </div>
+                
+            </div>
+            
+            <div class="text-center">
+                <a href="{{ url_for('index') }}" class="btn btn-outline-secondary rounded-pill px-5 py-2 fw-bold">
+                    {% if lang == 'en' %}Exit / Back to Main Menu{% else %}ยกเลิก / กลับหน้าหลัก{% endif %}
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    const amountInput = document.getElementById('amountInput');
+
+    function addNumber(num) {
+        if (amountInput.value === '' || amountInput.value === '0') {
+            amountInput.value = num;
+        } else {
+            amountInput.value += num;
+        }
+    }
+
+    function deleteLast() {
+        amountInput.value = amountInput.value.slice(0, -1);
+    }
+
+    function clearAll() {
+        amountInput.value = '';
+    }
+</script>
+{% endblock %}

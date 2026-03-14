@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block content %}
+{% set lang = session.get('lang', 'th') %}
+
+<div class="card mx-auto" style="max-width: 500px;">
+    <div class="card-header bg-primary text-white text-center py-3">
+        <h4 class="mb-0">
+            {% if lang == 'en' %}Create New Account{% else %}สร้างบัญชีผู้ใช้ใหม่{% endif %}
+        </h4>
+    </div>
+    <div class="card-body p-4">
+        <form method="POST">
+            <div class="mb-3">
+                <label class="form-label fw-bold">{% if lang == 'en' %}Account Number{% else %}หมายเลขบัญชี{% endif %}</label>
+                <input type="text" name="account_number" class="form-control" placeholder="{% if lang == 'en' %}e.g. 1234567890{% else %}เช่น 1234567890{% endif %}" required>
+            </div>
+            <div class="mb-3">
+                <label class="form-label fw-bold">{% if lang == 'en' %}Username{% else %}ชื่อผู้ใช้ (Username){% endif %}</label>
+                <input type="text" name="username" class="form-control" placeholder="{% if lang == 'en' %}Full Name{% else %}ชื่อ-นามสกุล{% endif %}" required>
+            </div>
+            <div class="mb-4">
+                <label class="form-label fw-bold">{% if lang == 'en' %}Initial Balance (THB){% else %}ยอดเงินเริ่มต้น (บาท){% endif %}</label>
+                <input type="number" step="0.01" name="balance" class="form-control" value="0" min="0" required>
+            </div>
+            <button type="submit" class="btn btn-primary w-100 py-2 mb-2 fw-bold">
+                {% if lang == 'en' %}Save Account{% else %}บันทึกข้อมูล{% endif %}
+            </button>
+            <a href="{{ url_for('index') }}" class="btn btn-light w-100 py-2 border">
+                {% if lang == 'en' %}Cancel{% else %}ยกเลิก{% endif %}
+            </a>
+        </form>
+    </div>
+</div>
+{% endblock %}
